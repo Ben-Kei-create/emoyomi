@@ -2,7 +2,7 @@ import SwiftUI
 
 struct WorksListView: View {
     @State private var selectedTag: EmotionTag?
-    @Environment(\.dismiss) private var dismiss
+    @State private var store = StoreManager.shared
 
     private var filteredWorks: [Work] {
         if let tag = selectedTag {
@@ -11,18 +11,18 @@ struct WorksListView: View {
         return WorksData.all
     }
 
-    private let allTags: [EmotionTag] = [
-        .孤独, .不安, .嫉妬, .希望, .怒り, .恋愛,
-        .罪悪感, .生きづらさ, .青春, .絶望, .自己嫌悪, .承認欲求
-    ]
+    private let allTags: [EmotionTag] = EmotionTag.displayOrder
 
     var body: some View {
         ZStack {
-            DS.Colors.bgPrimary.ignoresSafeArea()
+            DS.AtmosphereBackground()
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     headerSection
+                    if !store.favoriteWorks.isEmpty {
+                        favoritesSection
+                    }
                     filterSection
                     worksSection
                 }
@@ -33,18 +33,48 @@ struct WorksListView: View {
 
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.sm) {
-            Button(action: { dismiss() }) {
-                Text("← 戻る")
-                    .font(DS.Fonts.body(14))
-                    .foregroundColor(DS.Colors.textSecondary)
-            }
-
             Text("作品一覧")
-                .font(DS.Fonts.serifBold(24))
+                .font(DS.Fonts.serifBold(28))
                 .foregroundColor(DS.Colors.textPrimary)
+            Text("青空文庫の名作を、短い区切りで読めます")
+                .font(DS.Fonts.body(14))
+                .foregroundColor(DS.Colors.textSecondary)
         }
         .padding(.horizontal, DS.Spacing.xl)
-        .padding(.top, DS.Spacing.md)
+        .padding(.top, DS.Spacing.lg)
+        .padding(.bottom, DS.Spacing.xl)
+    }
+
+    private var favoritesSection: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            Text("お気に入り")
+                .sectionHeader()
+                .padding(.horizontal, DS.Spacing.xl)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DS.Spacing.md) {
+                    ForEach(store.favoriteWorks) { work in
+                        NavigationLink(destination: ReadingView(work: work)) {
+                            VStack(alignment: .leading, spacing: DS.Spacing.sm) {
+                                Text(work.coverEmoji)
+                                    .font(.system(size: 28))
+                                Text(work.title)
+                                    .font(DS.Fonts.body(14, weight: .medium))
+                                    .foregroundColor(DS.Colors.textPrimary)
+                                Text(work.authorName)
+                                    .font(DS.Fonts.caption())
+                                    .foregroundColor(DS.Colors.textSecondary)
+                            }
+                            .frame(width: 132, alignment: .leading)
+                            .padding(DS.Spacing.lg)
+                            .glassCardHighlight(DS.Colors.accentPink)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal, DS.Spacing.xl)
+            }
+        }
         .padding(.bottom, DS.Spacing.xl)
     }
 
@@ -52,7 +82,8 @@ struct WorksListView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DS.Spacing.sm) {
                 Button(action: {
-                    withAnimation { selectedTag = nil }
+                    Haptics.selection()
+                    withAnimation(DS.Motion.snappy) { selectedTag = nil }
                 }) {
                     Text("すべて")
                         .font(DS.Fonts.small())
@@ -63,7 +94,7 @@ struct WorksListView: View {
                             Capsule().fill(
                                 selectedTag == nil
                                     ? DS.Colors.accentIndigo
-                                    : DS.Colors.bgCard.opacity(0.6)
+                                    : DS.Colors.bgCard.opacity(0.7)
                             )
                         )
                         .overlay(
@@ -79,7 +110,10 @@ struct WorksListView: View {
                         tag: tag,
                         isSelected: selectedTag == tag,
                         action: {
-                            withAnimation { selectedTag = tag }
+                            Haptics.selection()
+                            withAnimation(DS.Motion.snappy) {
+                                selectedTag = selectedTag == tag ? nil : tag
+                            }
                         }
                     )
                 }
@@ -96,15 +130,25 @@ struct WorksListView: View {
                 .foregroundColor(DS.Colors.textSecondary)
                 .padding(.horizontal, DS.Spacing.xl)
 
-            LazyVStack(spacing: DS.Spacing.md) {
-                ForEach(filteredWorks) { work in
-                    NavigationLink(destination: ReadingView(work: work)) {
-                        WorkCard(work: work)
+            if filteredWorks.isEmpty {
+                EmptyStateView(
+                    emoji: "📚",
+                    title: "該当する作品がありません",
+                    message: "別の感情を選ぶと、ほかの名作が見つかります。",
+                    actionTitle: "すべて表示",
+                    action: { selectedTag = nil }
+                )
+            } else {
+                LazyVStack(spacing: DS.Spacing.md) {
+                    ForEach(filteredWorks) { work in
+                        NavigationLink(destination: ReadingView(work: work)) {
+                            WorkCard(work: work)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
+                .padding(.horizontal, DS.Spacing.xl)
             }
-            .padding(.horizontal, DS.Spacing.xl)
         }
         .padding(.bottom, DS.Spacing.xxxl)
     }

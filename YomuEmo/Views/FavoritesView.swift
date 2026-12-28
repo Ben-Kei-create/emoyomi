@@ -6,7 +6,7 @@ struct FavoritesView: View {
 
     var body: some View {
         ZStack {
-            DS.Colors.bgPrimary.ignoresSafeArea()
+            DS.AtmosphereBackground()
 
             if quotes.isEmpty {
                 emptyState
@@ -24,19 +24,11 @@ struct FavoritesView: View {
     }
 
     private var emptyState: some View {
-        VStack(spacing: DS.Spacing.xl) {
-            Text("📝")
-                .font(.system(size: 56))
-
-            Text("まだ保存した一文がありません")
-                .font(DS.Fonts.body(16, weight: .medium))
-                .foregroundColor(DS.Colors.textPrimary)
-
-            Text("読書中に気になった一文を\n保存してみましょう")
-                .font(DS.Fonts.body(14))
-                .foregroundColor(DS.Colors.textSecondary)
-                .multilineTextAlignment(.center)
-        }
+        EmptyStateView(
+            emoji: "📝",
+            title: "まだ保存した一文がありません",
+            message: "読書中に気になった一文を保存してみましょう。"
+        )
     }
 
     private var headerSection: some View {

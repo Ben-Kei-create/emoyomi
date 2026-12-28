@@ -11,13 +11,13 @@ struct EmotionTagButton: View {
                 Text(tag.emoji)
                     .font(DS.Fonts.body(13))
                 Text(tag.rawValue)
-                    .font(DS.Fonts.body(13))
+                    .font(DS.Fonts.body(13, weight: isSelected ? .semibold : .regular))
             }
             .padding(.horizontal, DS.Spacing.md + 2)
             .padding(.vertical, DS.Spacing.sm + 2)
             .background(
                 Capsule()
-                    .fill(isSelected ? tag.color : DS.Colors.bgCard.opacity(0.6))
+                    .fill(isSelected ? tag.color : DS.Colors.bgCard.opacity(0.72))
             )
             .overlay(
                 Capsule()
@@ -27,8 +27,11 @@ struct EmotionTagButton: View {
                     )
             )
             .foregroundColor(isSelected ? .white : DS.Colors.textSecondary)
-            .shadow(color: isSelected ? tag.color.opacity(0.3) : .clear, radius: 8, y: 2)
+            .shadow(color: isSelected ? tag.color.opacity(0.32) : .clear, radius: 8, y: 2)
+            .scaleEffect(isSelected ? 1.03 : 1)
+            .animation(DS.Motion.snappy, value: isSelected)
         }
+        .buttonStyle(.plain)
     }
 }
 

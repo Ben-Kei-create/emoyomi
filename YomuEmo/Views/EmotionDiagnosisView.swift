@@ -24,7 +24,7 @@ struct EmotionDiagnosisView: View {
 
     var body: some View {
         ZStack {
-            DS.Colors.bgPrimary.ignoresSafeArea()
+            DS.AtmosphereBackground()
 
             if showResult, let result {
                 resultView(result)
@@ -101,6 +101,7 @@ struct EmotionDiagnosisView: View {
         return LazyVGrid(columns: columns, spacing: DS.Spacing.md) {
             ForEach(Array(options.enumerated()), id: \.offset) { index, option in
                 Button {
+                    Haptics.selection()
                     selectOption(index)
                 } label: {
                     Text(option)
@@ -182,6 +183,8 @@ struct EmotionDiagnosisView: View {
             matchedEmotions: emotions,
             reason: reason
         )
+        StoreManager.shared.saveLastDiagnosis(workId: matchedWork.id)
+        Haptics.success()
 
         withAnimation(.easeInOut(duration: 0.5)) {
             showResult = true

@@ -40,9 +40,9 @@ struct ReadingCard: View {
         .background(
             Group {
                 if showBackground {
-                    RoundedRectangle(cornerRadius: DS.Radius.xl)
+                    RoundedRectangle(cornerRadius: DS.Radius.xl, style: .continuous)
                         .fill(cardBackground)
-                        .shadow(color: .black.opacity(0.3), radius: 16, y: 4)
+                        .shadow(color: .black.opacity(0.28), radius: 18, y: 8)
                 }
             }
         )

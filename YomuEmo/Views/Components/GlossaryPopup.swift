@@ -9,7 +9,10 @@ struct GlossaryPopup: View {
         ZStack {
             Color.black.opacity(0.6)
                 .ignoresSafeArea()
-                .onTapGesture { onClose() }
+                .onTapGesture {
+                    Haptics.light()
+                    onClose()
+                }
 
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
