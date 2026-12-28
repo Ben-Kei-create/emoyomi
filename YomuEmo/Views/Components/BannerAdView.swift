@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import GoogleMobileAds
 
 struct BannerAdView: UIViewRepresentable {
@@ -16,5 +17,13 @@ struct BannerAdView: UIViewRepresentable {
         return banner
     }
 
-    func updateUIView(_ uiView: BannerView, context: Context) {}
+    func updateUIView(_ uiView: BannerView, context: Context) {
+        if uiView.rootViewController == nil {
+            uiView.rootViewController = UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .flatMap { $0.windows }
+                .first { $0.isKeyWindow }?
+                .rootViewController
+        }
+    }
 }

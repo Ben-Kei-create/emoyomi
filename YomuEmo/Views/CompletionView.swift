@@ -25,7 +25,7 @@ struct CompletionView: View {
 
     var body: some View {
         ZStack {
-            DS.Colors.bgPrimary.ignoresSafeArea()
+            DS.AtmosphereBackground()
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
@@ -69,7 +69,7 @@ struct CompletionView: View {
 
                     HStack(spacing: DS.Spacing.md) {
                         NavigationLink(destination: AuthorProfileView(
-                            author: AuthorsData.find(by: work.authorId)!
+                            author: AuthorsData.find(by: work.authorId) ?? AuthorsData.all[0]
                         )) {
                             Text("文豪を見る")
                                 .font(DS.Fonts.body(14))
@@ -105,7 +105,8 @@ struct CompletionView: View {
         }
         .navigationBarHidden(true)
         .onAppear {
-            withAnimation(.easeOut(duration: 0.8)) {
+            Haptics.success()
+            withAnimation(DS.Motion.gentle) {
                 showContent = true
             }
         }
@@ -228,7 +229,9 @@ struct CompletionView: View {
                     authorName: work.authorName
                 )
                 store.saveQuote(quote)
-                withAnimation { quoteSaved = true }
+                store.checkAchievements()
+                Haptics.success()
+                withAnimation(DS.Motion.spring) { quoteSaved = true }
             }
         }) {
             HStack(spacing: DS.Spacing.md) {

@@ -1,27 +1,31 @@
 import SwiftUI
+import UIKit
 
 enum DS {
 
     // MARK: - Colors
 
     enum Colors {
-        static let bgPrimary = Color(hex: "0a0e1a")
-        static let bgSecondary = Color(hex: "111827")
-        static let bgCard = Color(hex: "1a1f35")
-        static let bgPaper = Color(hex: "f5f0e8")
-        static let bgPaperEnd = Color(hex: "ebe4d8")
+        static let bgPrimary = Color(hex: "0C0A14")
+        static let bgSecondary = Color(hex: "161222")
+        static let bgCard = Color(hex: "1E1830")
+        static let bgPaper = Color(hex: "F6F0E6")
+        static let bgPaperEnd = Color(hex: "EDE4D4")
 
-        static let textPrimary = Color(hex: "e8e2d6")
-        static let textSecondary = Color(hex: "9ca3af")
-        static let textPaper = Color(hex: "2c1810")
+        static let textPrimary = Color(hex: "F3EEE6")
+        static let textSecondary = Color(hex: "B7B1C4")
+        static let textPaper = Color(hex: "2C1810")
 
-        static let accentIndigo = Color(hex: "6366f1")
-        static let accentNeon = Color(hex: "818cf8")
-        static let accentWarm = Color(hex: "f59e0b")
-        static let accentPink = Color(hex: "ec4899")
-        static let accentLavender = Color(hex: "a78bfa")
+        static let accentIndigo = Color(hex: "8B7CFF")
+        static let accentNeon = Color(hex: "B7A8FF")
+        static let accentWarm = Color(hex: "F0B27A")
+        static let accentPink = Color(hex: "F0A0C0")
+        static let accentLavender = Color(hex: "C9B6FF")
+        static let accentPeach = Color(hex: "F3C1A8")
 
-        static let borderSubtle = Color.white.opacity(0.08)
+        static let borderSubtle = Color.white.opacity(0.10)
+        static let glowIndigo = Color(hex: "8B7CFF").opacity(0.28)
+        static let glowPeach = Color(hex: "F3C1A8").opacity(0.22)
 
         static let paperCream = Color(hex: "FFF8F0")
         static let warmIvory = Color(hex: "FDF6EC")
@@ -36,31 +40,31 @@ enum DS {
 
     enum Gradients {
         static let brandTitle = LinearGradient(
-            colors: [Colors.accentNeon, Colors.accentPink],
+            colors: [Colors.accentLavender, Colors.accentPink, Colors.accentPeach],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
 
         static let progressBar = LinearGradient(
-            colors: [Colors.accentIndigo, Colors.accentNeon, Colors.accentLavender],
+            colors: [Colors.accentIndigo, Colors.accentLavender, Colors.accentPink],
             startPoint: .leading,
             endPoint: .trailing
         )
 
         static let paperCard = LinearGradient(
-            colors: [Colors.bgPaper.opacity(0.95), Colors.bgPaperEnd.opacity(0.9)],
+            colors: [Colors.bgPaper.opacity(0.98), Colors.bgPaperEnd.opacity(0.94)],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
 
         static let stickyNote = LinearGradient(
-            colors: [Colors.popYellow.opacity(0.95), Colors.popYellow.opacity(0.8)],
+            colors: [Colors.popYellow.opacity(0.96), Color(hex: "F6D98A")],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
 
         static let diagnosisCard = LinearGradient(
-            colors: [Colors.softPink.opacity(0.9), Colors.lavender.opacity(0.8)],
+            colors: [Color(hex: "F6D5E4"), Color(hex: "D9D0F5")],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
@@ -78,7 +82,7 @@ enum DS {
         )
 
         static let emotionBook = LinearGradient(
-            colors: [Colors.accentLavender.opacity(0.8), Colors.accentPink.opacity(0.6)],
+            colors: [Colors.accentLavender.opacity(0.85), Colors.accentPink.opacity(0.65)],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
@@ -88,33 +92,43 @@ enum DS {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
+
+        static let duskAtmosphere = LinearGradient(
+            colors: [
+                Color(hex: "1A1230"),
+                Colors.bgPrimary,
+                Color(hex: "1A1020")
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
     }
 
     // MARK: - Typography
 
     enum Fonts {
         static func serif(_ size: CGFloat) -> Font {
-            .custom("HiraginoMincho-W6", size: size)
+            .custom("HiraginoMincho-W3", size: size)
         }
 
         static func serifBold(_ size: CGFloat) -> Font {
-            .custom("HiraginoSans-W7", size: size)
+            .custom("HiraginoMincho-W6", size: size)
         }
 
         static func body(_ size: CGFloat, weight: Font.Weight = .regular) -> Font {
-            .system(size: size, weight: weight)
+            .system(size: size, weight: weight, design: .default)
         }
 
         static func caption() -> Font {
-            .system(size: 10, weight: .medium)
-        }
-
-        static func label() -> Font {
             .system(size: 11, weight: .medium)
         }
 
+        static func label() -> Font {
+            .system(size: 12, weight: .semibold)
+        }
+
         static func small() -> Font {
-            .system(size: 12)
+            .system(size: 13)
         }
     }
 
@@ -133,10 +147,19 @@ enum DS {
     // MARK: - Radius
 
     enum Radius {
-        static let sm: CGFloat = 8
+        static let sm: CGFloat = 10
         static let md: CGFloat = 14
-        static let lg: CGFloat = 16
-        static let xl: CGFloat = 20
+        static let lg: CGFloat = 18
+        static let xl: CGFloat = 22
+    }
+
+    // MARK: - Motion
+
+    enum Motion {
+        static let spring = Animation.spring(response: 0.42, dampingFraction: 0.82)
+        static let snappy = Animation.spring(response: 0.32, dampingFraction: 0.78)
+        static let gentle = Animation.spring(response: 0.55, dampingFraction: 0.88)
+        static let fade = Animation.easeInOut(duration: 0.28)
     }
 
     // MARK: - View Modifiers
@@ -147,12 +170,13 @@ enum DS {
         func body(content: Content) -> some View {
             content
                 .background(
-                    RoundedRectangle(cornerRadius: cornerRadius)
-                        .fill(Colors.bgCard.opacity(0.6))
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(Colors.bgCard.opacity(0.72))
                         .overlay(
-                            RoundedRectangle(cornerRadius: cornerRadius)
+                            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                                 .strokeBorder(Colors.borderSubtle, lineWidth: 1)
                         )
+                        .shadow(color: .black.opacity(0.22), radius: 12, y: 6)
                 )
         }
     }
@@ -164,11 +188,11 @@ enum DS {
         func body(content: Content) -> some View {
             content
                 .background(
-                    RoundedRectangle(cornerRadius: cornerRadius)
-                        .fill(Colors.bgCard.opacity(0.6))
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(Colors.bgCard.opacity(0.72))
                         .overlay(
-                            RoundedRectangle(cornerRadius: cornerRadius)
-                                .strokeBorder(highlightColor.opacity(0.3), lineWidth: 1)
+                            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                                .strokeBorder(highlightColor.opacity(0.35), lineWidth: 1)
                         )
                 )
         }
@@ -179,8 +203,33 @@ enum DS {
             content
                 .font(Fonts.label())
                 .foregroundColor(Colors.textSecondary)
-                .textCase(.uppercase)
-                .tracking(1)
+                .tracking(1.2)
+        }
+    }
+
+    struct AtmosphereBackground: View {
+        var body: some View {
+            ZStack {
+                DS.Gradients.duskAtmosphere.ignoresSafeArea()
+
+                Circle()
+                    .fill(DS.Colors.accentIndigo.opacity(0.16))
+                    .frame(width: 280, height: 280)
+                    .blur(radius: 70)
+                    .offset(x: -110, y: -220)
+
+                Circle()
+                    .fill(DS.Colors.accentPink.opacity(0.12))
+                    .frame(width: 220, height: 220)
+                    .blur(radius: 64)
+                    .offset(x: 130, y: 80)
+
+                Circle()
+                    .fill(DS.Colors.accentPeach.opacity(0.10))
+                    .frame(width: 180, height: 180)
+                    .blur(radius: 50)
+                    .offset(x: 40, y: 280)
+            }
         }
     }
 }
@@ -199,6 +248,10 @@ extension View {
     func sectionHeader() -> some View {
         modifier(DS.SectionHeader())
     }
+
+    func atmosphereBackground() -> some View {
+        background(DS.AtmosphereBackground())
+    }
 }
 
 // MARK: - Color hex init
@@ -214,4 +267,10 @@ extension Color {
             blue: Double(rgb & 0xFF) / 255.0
         )
     }
+}
+
+enum AppLinks {
+    static let support = URL(string: "https://givetex.org/apps/yomuemo/")!
+    static let privacy = URL(string: "https://givetex.org/apps/yomuemo/privacy/")!
+    static let contact = URL(string: "https://givetex.org/contact/")!
 }

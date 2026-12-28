@@ -1,26 +1,33 @@
 # よむエモ（emoyomi） — 申請前チェック
 
-状態: 申請直前の準備まで（2026-12-24, Claude）。**このブランチはまだXcodeでビルドしていません。**
+状態: UI/UX 品質向上と申請メタデータ整備まで（2026-12-28）。**この環境では Xcode ビルド未実施。Mac で最終確認が必要。**
 
 ## このブランチで直したこと
-- コードで GoogleMobileAds を使っているのに、プロジェクトにパッケージが登録されておらずビルドが通らない状態だったため、Swift Package（swift-package-manager-google-mobile-ads 12.x）をプロジェクトに追加
-- チームIDを設定
-- Info.plist に暗号化申告 NO を追加
-- PrivacyInfo・アイコン・本番の広告IDは既に入っていました
+- 本番アプリアイコン（1024×1024 / 不透明 RGB）を `AppIcon.appiconset` に配置
+- タイポグラフィ、夕暮れパレット、スプリングアニメ、ハプティクス、オンボーディング、空状態、続きから読むを改善
+- 作品一覧タブの動かない「戻る」、偽の投票率、未使用の Premium 購入風画面を解消
+- 読書記録・引用・お気に入り・投票回答を `@Observable` な保存状態として安定化
+- マイページにサポート / プライバシー / お問い合わせリンクを追加
+- Info.plist に SKAdNetwork ID と起動画面色を追加
+- `AppStore_Metadata.md` を新規作成
 
 ## Xcodeでのビルド手順
-1. `git clone https://github.com/Ben-Kei-create/emoyomi.git && cd emoyomi && git checkout claude/submission-prep`（既にあるなら `git fetch && git checkout claude/submission-prep`）
-2. Xcodeで直接開けます（XcodeGen不要）
-3. `open YomuEmo.xcodeproj` → 実機かシミュレータで起動確認
-4. 確認点：
-- Xcodeが開いたときにパッケージの取得（Resolve Packages）が終わるのを待つ
-- 起動時のトラッキング許可ダイアログ（ATT）
-- バナー広告の表示
-- プレミアム画面・Welcome画面の遷移（11/1の修正分）
-5. Product > Archive → Distribute（バージョン 1.0 / ビルド 1、Bundle ID `com.yomuemo.app`）
+1. `git fetch && git checkout cursor/app-store-uiux-quality-2055`（マージ後は対象ブランチに合わせる）
+2. `open YomuEmo.xcodeproj`
+3. パッケージ解決（Google Mobile Ads 12.x）が終わるのを待つ
+4. 実機かシミュレータで起動確認
+5. 確認点：
+   - 初回オンボーディング → ホーム
+   - ATT ダイアログ
+   - ホーム下部のバナー広告（本番 ID。テスト ID への差し替えは不要）
+   - 作品を開く → 原文 / 現代語 / エモ、語句タップ、ブックマーク
+   - ことば帳・マイページ・サポート/プライバシーリンク
+   - アプリ再起動後も進捗と保存した言葉が残ること
+6. Product > Archive → Distribute（バージョン 1.0 / ビルド 1、Bundle ID `com.yomuemo.app`）
 
 ## 本人の作業として残っているもの
-- もしMacの手元で既にパッケージを追加済みで未コミットなら、このブランチの project.pbxproj とぶつかるので、手元の方を優先してOK
-- Appのプライバシーで広告用の識別子（トラッキングあり）を申告
-- GiveTeX の /apps/yomuemo/ がサポート・プライバシーURL
-- App Store Connect 登録・スクリーンショット
+- Mac でのビルド・実機確認・Archive
+- App Store Connect 登録、スクリーンショット、App プライバシー申告
+- サポート URL: https://givetex.org/apps/yomuemo/
+- プライバシー URL: https://givetex.org/apps/yomuemo/privacy/
+- 広告 ID は本番のまま提出する。テスト時だけ Google サンプル ID を使う場合は、提出前に本番へ戻す

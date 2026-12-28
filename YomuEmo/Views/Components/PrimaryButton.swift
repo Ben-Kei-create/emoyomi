@@ -7,16 +7,19 @@ struct PrimaryButton: View {
     var height: CGFloat = 56
 
     var body: some View {
-        Button(action: action) {
+        Button(action: {
+            Haptics.light()
+            action()
+        }) {
             Text(title)
-                .font(DS.Fonts.body(18, weight: .medium))
+                .font(DS.Fonts.body(18, weight: .semibold))
                 .foregroundColor(.white)
                 .frame(maxWidth: width ?? .infinity)
                 .frame(height: height)
                 .background(
                     Capsule()
                         .fill(DS.Colors.accentIndigo)
-                        .shadow(color: DS.Colors.accentIndigo.opacity(0.4), radius: 16, y: 4)
+                        .shadow(color: DS.Colors.glowIndigo, radius: 16, y: 4)
                 )
         }
     }
@@ -27,15 +30,18 @@ struct SecondaryButton: View {
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) {
+        Button(action: {
+            Haptics.light()
+            action()
+        }) {
             Text(title)
-                .font(DS.Fonts.body(14))
+                .font(DS.Fonts.body(14, weight: .medium))
                 .foregroundColor(DS.Colors.textSecondary)
                 .frame(maxWidth: .infinity)
                 .frame(height: 48)
                 .background(
                     Capsule()
-                        .fill(DS.Colors.bgCard.opacity(0.6))
+                        .fill(DS.Colors.bgCard.opacity(0.7))
                         .overlay(
                             Capsule().strokeBorder(DS.Colors.borderSubtle, lineWidth: 1)
                         )

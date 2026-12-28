@@ -15,7 +15,7 @@ struct ReadingView: View {
 
     var body: some View {
         ZStack {
-            DS.Colors.bgPrimary.ignoresSafeArea()
+            DS.AtmosphereBackground()
                 .onTapGesture { handleBackgroundTap() }
 
             switch vm.readingMode {
@@ -66,6 +66,7 @@ struct ReadingView: View {
     private var lyricLayout: some View {
         VStack(spacing: 0) {
             minimalTopBar
+            readingProgressBar
             Spacer()
             lyricContent
             Spacer()
@@ -91,17 +92,26 @@ struct ReadingView: View {
                     .transition(.opacity)
             }
 
-            ReadingCard(
-                text: vm.displayText(for: vm.currentSegment),
-                glossaryEntries: vm.currentSegment.glossaryEntries,
-                fontScale: vm.fontSize.scale,
-                backgroundStyle: vm.backgroundStyle,
-                onGlossaryTap: { entry in
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        vm.selectedGlossary = entry
+            VStack(spacing: DS.Spacing.md) {
+                ReadingCard(
+                    text: vm.displayText(for: vm.currentSegment),
+                    glossaryEntries: vm.currentSegment.glossaryEntries,
+                    fontScale: vm.fontSize.scale,
+                    backgroundStyle: vm.backgroundStyle,
+                    onGlossaryTap: { entry in
+                        Haptics.light()
+                        withAnimation(DS.Motion.fade) {
+                            vm.selectedGlossary = entry
+                        }
                     }
-                }
-            )
+                )
+
+                Text(vm.currentSegment.vibesSummary)
+                    .font(DS.Fonts.body(12))
+                    .foregroundColor(DS.Colors.accentPeach.opacity(0.9))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, DS.Spacing.xl)
+            }
             .padding(.horizontal, DS.Spacing.xl)
             .offset(x: dragOffset)
             .opacity(1 - abs(dragOffset) / (UIScreen.main.bounds.width * 0.8))
@@ -126,6 +136,7 @@ struct ReadingView: View {
     private var cinemaLayout: some View {
         VStack(spacing: 0) {
             minimalTopBar
+            readingProgressBar
             Spacer()
             cinemaContent
             Spacer()
@@ -228,21 +239,49 @@ struct ReadingView: View {
 
     // MARK: - Shared Components
 
+    private var readingProgressBar: some View {
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.08))
+                Capsule()
+                    .fill(DS.Gradients.progressBar)
+                    .frame(width: max(8, geo.size.width * vm.progress))
+            }
+        }
+        .frame(height: 3)
+        .padding(.horizontal, DS.Spacing.xl)
+        .padding(.bottom, DS.Spacing.sm)
+        .animation(DS.Motion.snappy, value: vm.currentIndex)
+    }
+
     private var minimalTopBar: some View {
         HStack {
             Button(action: { dismiss() }) {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 16, weight: .medium))
-                    .foregroundColor(DS.Colors.textSecondary.opacity(0.5))
+                    .foregroundColor(DS.Colors.textSecondary)
                     .frame(width: 36, height: 36)
+            }
+            .accessibilityLabel("戻る")
+            Spacer()
+            VStack(spacing: 2) {
+                Text(work.title)
+                    .font(DS.Fonts.body(13, weight: .medium))
+                    .foregroundColor(DS.Colors.textPrimary)
+                Text(vm.progressText)
+                    .font(DS.Fonts.caption())
+                    .foregroundColor(DS.Colors.textSecondary)
             }
             Spacer()
-            Button(action: { vm.saveCurrentQuote() }) {
+            Button(action: {
+                vm.saveCurrentQuote()
+            }) {
                 Image(systemName: vm.quoteSaved ? "bookmark.fill" : "bookmark")
                     .font(.system(size: 16))
-                    .foregroundColor(vm.quoteSaved ? DS.Colors.popYellow : DS.Colors.textSecondary.opacity(0.5))
+                    .foregroundColor(vm.quoteSaved ? DS.Colors.popYellow : DS.Colors.textSecondary)
                     .frame(width: 36, height: 36)
             }
+            .accessibilityLabel("ことば帳に保存")
         }
         .padding(.horizontal, DS.Spacing.lg)
         .padding(.top, DS.Spacing.sm)
@@ -285,7 +324,8 @@ struct ReadingView: View {
 
     private var modePill: some View {
         Button(action: {
-            withAnimation(.easeOut(duration: 0.25)) { vm.showMenu = true }
+            Haptics.light()
+            withAnimation(DS.Motion.spring) { vm.showMenu = true }
         }) {
             HStack(spacing: DS.Spacing.xs) {
                 Image(systemName: vm.readingMode.icon)
@@ -368,14 +408,15 @@ struct ReadingView: View {
     private func advanceWithAnimation() {
         guard !isAdvancing else { return }
         isAdvancing = true
-        withAnimation(.easeInOut(duration: 0.25)) {
+        Haptics.soft()
+        withAnimation(DS.Motion.snappy) {
             dragOffset = -UIScreen.main.bounds.width
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             vm.next()
             dragOffset = UIScreen.main.bounds.width * 0.3
             textId = UUID()
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+            withAnimation(DS.Motion.spring) {
                 dragOffset = 0
             }
             isAdvancing = false
@@ -389,7 +430,7 @@ struct ReadingView: View {
             Color.black.opacity(0.3)
                 .ignoresSafeArea()
                 .onTapGesture {
-                    withAnimation(.easeIn(duration: 0.2)) { vm.showMenu = false }
+                    withAnimation(DS.Motion.fade) { vm.showMenu = false }
                 }
 
             readingMenuSheet
@@ -421,7 +462,7 @@ struct ReadingView: View {
             .frame(maxHeight: UIScreen.main.bounds.height * 0.6)
 
             Button(action: {
-                withAnimation(.easeIn(duration: 0.2)) { vm.showMenu = false }
+                withAnimation(DS.Motion.fade) { vm.showMenu = false }
             }) {
                 Text("閉じる")
                     .font(DS.Fonts.body(14, weight: .medium))
@@ -456,7 +497,8 @@ struct ReadingView: View {
             HStack(spacing: DS.Spacing.sm) {
                 ForEach(ReadingMode.allCases, id: \.rawValue) { mode in
                     Button(action: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
+                        Haptics.selection()
+                        withAnimation(DS.Motion.snappy) {
                             vm.setReadingMode(mode)
                         }
                     }) {

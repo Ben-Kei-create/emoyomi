@@ -4,12 +4,13 @@ struct CollectionView: View {
     @State private var store = StoreManager.shared
     @State private var selectedTab = 0
     @State private var showDailyQuote = false
+    @State private var dailyQuote: SavedQuote?
 
     private let tabs = ["集めた言葉", "読書の記録", "バッジ"]
 
     var body: some View {
         ZStack {
-            DS.Colors.bgPrimary.ignoresSafeArea()
+            DS.AtmosphereBackground()
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -32,7 +33,7 @@ struct CollectionView: View {
     private var headerSection: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.xs) {
             Text("ことば帳")
-                .font(DS.Fonts.serifBold(24))
+                .font(DS.Fonts.serifBold(28))
                 .foregroundColor(DS.Colors.textPrimary)
 
             Text("心に残った言葉たち")
@@ -48,7 +49,7 @@ struct CollectionView: View {
 
     private var dailyQuoteCard: some View {
         Group {
-            if let quote = store.randomQuote() {
+            if let quote = dailyQuote {
                 Button(action: { withAnimation { showDailyQuote.toggle() } }) {
                     VStack(alignment: .leading, spacing: DS.Spacing.md) {
                         HStack(spacing: DS.Spacing.sm) {
@@ -95,6 +96,16 @@ struct CollectionView: View {
                 .onAppear { showDailyQuote = true }
             }
         }
+        .onAppear {
+            if dailyQuote == nil {
+                dailyQuote = store.randomQuote()
+            }
+        }
+        .onChange(of: store.savedQuotes.count) { _, _ in
+            if dailyQuote == nil || !(store.savedQuotes.contains(where: { $0.id == dailyQuote?.id })) {
+                dailyQuote = store.randomQuote()
+            }
+        }
     }
 
     // MARK: - Segment Picker
@@ -103,7 +114,8 @@ struct CollectionView: View {
         HStack(spacing: 0) {
             ForEach(Array(tabs.enumerated()), id: \.offset) { index, tab in
                 Button(action: {
-                    withAnimation(.easeInOut(duration: 0.2)) { selectedTab = index }
+                    Haptics.selection()
+                    withAnimation(DS.Motion.snappy) { selectedTab = index }
                 }) {
                     Text(tab)
                         .font(DS.Fonts.small())
@@ -133,7 +145,11 @@ struct CollectionView: View {
     private var quotesSection: some View {
         VStack(alignment: .leading, spacing: DS.Spacing.md) {
             if store.savedQuotes.isEmpty {
-                quotesEmptyState
+                EmptyStateView(
+                    emoji: "📝",
+                    title: "まだ保存した言葉がありません",
+                    message: "読書中にブックマークを押すと、心に残った一文をここに集められます。"
+                )
             } else {
                 HStack {
                     Text("\(store.savedQuotes.count)件の言葉")
@@ -156,23 +172,6 @@ struct CollectionView: View {
             }
         }
         .padding(.bottom, DS.Spacing.xxxl)
-    }
-
-    private var quotesEmptyState: some View {
-        VStack(spacing: DS.Spacing.lg) {
-            Text("📝")
-                .font(.system(size: 48))
-            Text("まだ保存した言葉がありません")
-                .font(DS.Fonts.body(14, weight: .medium))
-                .foregroundColor(DS.Colors.textPrimary)
-            Text("読書中にブックマークボタンで\n心に残った一文を保存できます")
-                .font(DS.Fonts.body(12))
-                .foregroundColor(DS.Colors.textSecondary)
-                .multilineTextAlignment(.center)
-                .lineSpacing(3)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 60)
     }
 
     // MARK: - Reading History Tab
@@ -274,10 +273,11 @@ struct CollectionView: View {
             let completed = WorksData.all.filter { store.getProgress(for: $0.id).completed }
 
             if completed.isEmpty {
-                Text("まだ読了した作品はありません")
-                    .font(DS.Fonts.body(13))
-                    .foregroundColor(DS.Colors.textSecondary)
-                    .padding(.horizontal, DS.Spacing.xl)
+                EmptyStateView(
+                    emoji: "📖",
+                    title: "まだ読了した作品はありません",
+                    message: "最後まで読み終えると、ここに読了の記録が並びます。"
+                )
             } else {
                 LazyVStack(spacing: DS.Spacing.sm) {
                     ForEach(completed) { work in

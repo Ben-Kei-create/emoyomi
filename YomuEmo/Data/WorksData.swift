@@ -105,12 +105,13 @@ enum WorksData {
             ],
             polls: [
                 Poll(
+                    id: "ningen-shikkaku-poll-0",
                     question: "葉蔵に共感する？",
                     options: [
-                        PollOption(text: "とても共感する", percentage: 52),
-                        PollOption(text: "少し共感する", percentage: 30),
-                        PollOption(text: "あまり共感しない", percentage: 12),
-                        PollOption(text: "共感しない", percentage: 6),
+                        PollOption(id: "ningen-shikkaku-opt-0", text: "とても共感する"),
+                        PollOption(id: "ningen-shikkaku-opt-1", text: "少し共感する"),
+                        PollOption(id: "ningen-shikkaku-opt-2", text: "あまり共感しない"),
+                        PollOption(id: "ningen-shikkaku-opt-3", text: "共感しない"),
                     ]
                 ),
             ]
@@ -214,12 +215,13 @@ enum WorksData {
             ],
             polls: [
                 Poll(
+                    id: "rashomon-poll-0",
                     question: "追い詰められたら、下人と同じことをする？",
                     options: [
-                        PollOption(text: "するかもしれない", percentage: 45),
-                        PollOption(text: "したくないけどわからない", percentage: 33),
-                        PollOption(text: "絶対しない", percentage: 15),
-                        PollOption(text: "考えたくない", percentage: 7),
+                        PollOption(id: "rashomon-opt-0", text: "するかもしれない"),
+                        PollOption(id: "rashomon-opt-1", text: "したくないけどわからない"),
+                        PollOption(id: "rashomon-opt-2", text: "絶対しない"),
+                        PollOption(id: "rashomon-opt-3", text: "考えたくない"),
                     ]
                 ),
             ]
@@ -300,12 +302,13 @@ enum WorksData {
             ],
             polls: [
                 Poll(
+                    id: "hashire-melos-poll-0",
                     question: "友のために命をかけられる？",
                     options: [
-                        PollOption(text: "かけられると思う", percentage: 28),
-                        PollOption(text: "わからない", percentage: 42),
-                        PollOption(text: "正直むずかしい", percentage: 22),
-                        PollOption(text: "かけられない", percentage: 8),
+                        PollOption(id: "hashire-melos-opt-0", text: "かけられると思う"),
+                        PollOption(id: "hashire-melos-opt-1", text: "わからない"),
+                        PollOption(id: "hashire-melos-opt-2", text: "正直むずかしい"),
+                        PollOption(id: "hashire-melos-opt-3", text: "かけられない"),
                     ]
                 ),
             ]
@@ -383,12 +386,13 @@ enum WorksData {
             ],
             polls: [
                 Poll(
+                    id: "kumo-no-ito-poll-0",
                     question: "カンダタの気持ち、わかる？",
                     options: [
-                        PollOption(text: "正直わかる", percentage: 38),
-                        PollOption(text: "少しわかる", percentage: 35),
-                        PollOption(text: "わかりたくない", percentage: 18),
-                        PollOption(text: "わからない", percentage: 9),
+                        PollOption(id: "kumo-no-ito-opt-0", text: "正直わかる"),
+                        PollOption(id: "kumo-no-ito-opt-1", text: "少しわかる"),
+                        PollOption(id: "kumo-no-ito-opt-2", text: "わかりたくない"),
+                        PollOption(id: "kumo-no-ito-opt-3", text: "わからない"),
                     ]
                 ),
             ]
@@ -459,12 +463,13 @@ enum WorksData {
             ],
             polls: [
                 Poll(
+                    id: "kokoro-poll-0",
                     question: "誰にも言えない秘密、ある？",
                     options: [
-                        PollOption(text: "ある", percentage: 58),
-                        PollOption(text: "少しある", percentage: 27),
-                        PollOption(text: "ない", percentage: 10),
-                        PollOption(text: "答えたくない", percentage: 5),
+                        PollOption(id: "kokoro-opt-0", text: "ある"),
+                        PollOption(id: "kokoro-opt-1", text: "少しある"),
+                        PollOption(id: "kokoro-opt-2", text: "ない"),
+                        PollOption(id: "kokoro-opt-3", text: "答えたくない"),
                     ]
                 ),
             ]
@@ -542,12 +547,13 @@ enum WorksData {
             ],
             polls: [
                 Poll(
+                    id: "gingatetsudo-poll-0",
                     question: "大切な人がいなくなった経験、ある？",
                     options: [
-                        PollOption(text: "ある、今も思い出す", percentage: 45),
-                        PollOption(text: "ある、でも乗り越えた", percentage: 30),
-                        PollOption(text: "まだない", percentage: 18),
-                        PollOption(text: "考えたくない", percentage: 7),
+                        PollOption(id: "gingatetsudo-opt-0", text: "ある、今も思い出す"),
+                        PollOption(id: "gingatetsudo-opt-1", text: "ある、でも乗り越えた"),
+                        PollOption(id: "gingatetsudo-opt-2", text: "まだない"),
+                        PollOption(id: "gingatetsudo-opt-3", text: "考えたくない"),
                     ]
                 ),
             ]

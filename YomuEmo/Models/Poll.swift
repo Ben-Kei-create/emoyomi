@@ -1,13 +1,12 @@
 import Foundation
 
-struct PollOption: Identifiable {
-    let id = UUID()
+struct PollOption: Identifiable, Hashable {
+    let id: String
     let text: String
-    let percentage: Int
 }
 
-struct Poll: Identifiable {
-    let id = UUID()
+struct Poll: Identifiable, Hashable {
+    let id: String
     let question: String
     let options: [PollOption]
 }

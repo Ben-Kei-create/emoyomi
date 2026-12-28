@@ -19,6 +19,7 @@ enum ReadingMode: String, CaseIterable {
 enum TextMode: String, CaseIterable {
     case original = "原文"
     case modern = "現代語"
+    case emo = "エモ"
 }
 
 // HOW word explanations are presented
@@ -89,7 +90,8 @@ final class ReadingViewModel {
     private var focusHideTimer: Timer?
 
     var currentSegment: TextSegment {
-        work.segments[currentIndex]
+        let safeIndex = min(max(currentIndex, 0), max(work.segments.count - 1, 0))
+        return work.segments[safeIndex]
     }
 
     var previousSegment: TextSegment? {
@@ -106,6 +108,7 @@ final class ReadingViewModel {
         switch textMode {
         case .original: return segment.originalText
         case .modern: return segment.easyText
+        case .emo: return segment.emoText
         }
     }
 
@@ -149,7 +152,11 @@ final class ReadingViewModel {
     init(work: Work) {
         self.work = work
         let saved = store.getProgress(for: work.id)
-        if saved.currentIndex < work.segments.count && !saved.completed {
+        if work.segments.isEmpty {
+            self.currentIndex = 0
+        } else if saved.completed {
+            self.currentIndex = max(work.segments.count - 1, 0)
+        } else if saved.currentIndex < work.segments.count {
             self.currentIndex = saved.currentIndex
         }
         if let raw = UserDefaults.standard.string(forKey: "emoyomi_readingMode"),

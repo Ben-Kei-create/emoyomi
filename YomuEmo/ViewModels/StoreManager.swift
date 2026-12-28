@@ -11,24 +11,57 @@ final class StoreManager {
     static let shared = StoreManager()
 
     private let progressKey = "emoyomi_progress"
-    private let premiumKey = "emoyomi_premium"
     private let favoritesKey = "emoyomi_favorites"
     private let quotesKey = "emoyomi_quotes"
     private let pollVotesKey = "emoyomi_poll_votes"
+    private let pollAnswersKey = "emoyomi_poll_answers"
     private let achievementsKey = "emoyomi_achievements"
     private let streakKey = "emoyomi_streak"
+    private let onboardingKey = "emoyomi_onboarding_done"
+    private let lastDiagnosisKey = "emoyomi_last_diagnosis_work"
 
-    // MARK: - Premium & Favorites
+    var favorites: [String] = []
+    var savedQuotes: [SavedQuote] = []
+    var unlockedAchievementIds: [String] = []
+    var streak: ReadingStreak = ReadingStreak()
+    var hasCompletedOnboarding: Bool = false
+    var lastDiagnosisWorkId: String?
+    var progressRevision: Int = 0
 
-    var isPremium: Bool {
-        get { true }
-        set { UserDefaults.standard.set(newValue, forKey: premiumKey) }
+    var isPremium: Bool { true }
+
+    private init() {
+        load()
     }
 
-    var favorites: [String] {
-        get { UserDefaults.standard.stringArray(forKey: favoritesKey) ?? [] }
-        set { UserDefaults.standard.set(newValue, forKey: favoritesKey) }
+    private func load() {
+        favorites = UserDefaults.standard.stringArray(forKey: favoritesKey) ?? []
+        unlockedAchievementIds = UserDefaults.standard.stringArray(forKey: achievementsKey) ?? []
+        hasCompletedOnboarding = UserDefaults.standard.bool(forKey: onboardingKey)
+        lastDiagnosisWorkId = UserDefaults.standard.string(forKey: lastDiagnosisKey)
+
+        if let data = UserDefaults.standard.data(forKey: quotesKey),
+           let quotes = try? JSONDecoder().decode([SavedQuote].self, from: data) {
+            savedQuotes = quotes
+        }
+
+        if let data = UserDefaults.standard.data(forKey: streakKey),
+           let stored = try? JSONDecoder().decode(ReadingStreak.self, from: data) {
+            streak = stored
+        }
     }
+
+    func completeOnboarding() {
+        hasCompletedOnboarding = true
+        UserDefaults.standard.set(true, forKey: onboardingKey)
+    }
+
+    func saveLastDiagnosis(workId: String) {
+        lastDiagnosisWorkId = workId
+        UserDefaults.standard.set(workId, forKey: lastDiagnosisKey)
+    }
+
+    // MARK: - Favorites
 
     func toggleFavorite(_ workId: String) {
         if favorites.contains(workId) {
@@ -36,15 +69,21 @@ final class StoreManager {
         } else {
             favorites.append(workId)
         }
+        UserDefaults.standard.set(favorites, forKey: favoritesKey)
     }
 
     func isFavorite(_ workId: String) -> Bool {
         favorites.contains(workId)
     }
 
+    var favoriteWorks: [Work] {
+        WorksData.all.filter { favorites.contains($0.id) }
+    }
+
     // MARK: - Reading Progress
 
     func getProgress(for workId: String) -> ReadingProgress {
+        _ = progressRevision
         guard let data = UserDefaults.standard.data(forKey: "\(progressKey)_\(workId)"),
               let progress = try? JSONDecoder().decode(ReadingProgress.self, from: data)
         else {
@@ -56,66 +95,73 @@ final class StoreManager {
     func saveProgress(_ progress: ReadingProgress) {
         if let data = try? JSONEncoder().encode(progress) {
             UserDefaults.standard.set(data, forKey: "\(progressKey)_\(progress.workId)")
+            progressRevision += 1
         }
     }
 
     // MARK: - Saved Quotes
 
-    var savedQuotes: [SavedQuote] {
-        get {
-            guard let data = UserDefaults.standard.data(forKey: quotesKey),
-                  let quotes = try? JSONDecoder().decode([SavedQuote].self, from: data)
-            else { return [] }
-            return quotes
-        }
-        set {
-            if let data = try? JSONEncoder().encode(newValue) {
-                UserDefaults.standard.set(data, forKey: quotesKey)
-            }
-        }
-    }
-
     func saveQuote(_ quote: SavedQuote) {
-        var quotes = savedQuotes
-        guard !quotes.contains(where: { $0.text == quote.text && $0.workId == quote.workId }) else { return }
-        quotes.insert(quote, at: 0)
-        savedQuotes = quotes
+        guard !savedQuotes.contains(where: { $0.text == quote.text && $0.workId == quote.workId }) else { return }
+        savedQuotes.insert(quote, at: 0)
+        persistQuotes()
     }
 
     func removeQuote(_ quote: SavedQuote) {
         savedQuotes.removeAll { $0.id == quote.id }
+        persistQuotes()
     }
 
     func randomQuote() -> SavedQuote? {
         savedQuotes.randomElement()
     }
 
+    private func persistQuotes() {
+        if let data = try? JSONEncoder().encode(savedQuotes) {
+            UserDefaults.standard.set(data, forKey: quotesKey)
+        }
+    }
+
     // MARK: - Polls
 
     func hasVoted(pollId: String) -> Bool {
-        let votes = UserDefaults.standard.stringArray(forKey: pollVotesKey) ?? []
-        return votes.contains(pollId)
+        pollAnswer(for: pollId) != nil
     }
 
-    func recordVote(pollId: String) {
+    func pollAnswer(for pollId: String) -> String? {
+        let answers = UserDefaults.standard.dictionary(forKey: pollAnswersKey) as? [String: String] ?? [:]
+        return answers[pollId]
+    }
+
+    func recordVote(pollId: String, optionId: String) {
+        var answers = UserDefaults.standard.dictionary(forKey: pollAnswersKey) as? [String: String] ?? [:]
+        answers[pollId] = optionId
+        UserDefaults.standard.set(answers, forKey: pollAnswersKey)
+
         var votes = UserDefaults.standard.stringArray(forKey: pollVotesKey) ?? []
-        votes.append(pollId)
-        UserDefaults.standard.set(votes, forKey: pollVotesKey)
+        if !votes.contains(pollId) {
+            votes.append(pollId)
+            UserDefaults.standard.set(votes, forKey: pollVotesKey)
+        }
+        progressRevision += 1
     }
 
     // MARK: - Reading Stats
 
     var completedWorkCount: Int {
-        WorksData.all.filter { getProgress(for: $0.id).completed }.count
+        _ = progressRevision
+        return WorksData.all.filter { getProgress(for: $0.id).completed }.count
     }
 
     var completedAuthorCount: Int {
+        _ = progressRevision
         let completedWorkIds = Set(WorksData.all.filter { getProgress(for: $0.id).completed }.map(\.authorId))
         return completedWorkIds.count
     }
 
     var currentlyReading: [Work] {
-        WorksData.all.filter { work in
+        _ = progressRevision
+        return WorksData.all.filter { work in
             let progress = getProgress(for: work.id)
             return progress.currentIndex > 0 && !progress.completed
         }
@@ -128,11 +174,6 @@ final class StoreManager {
 
     // MARK: - Achievements
 
-    var unlockedAchievementIds: [String] {
-        get { UserDefaults.standard.stringArray(forKey: achievementsKey) ?? [] }
-        set { UserDefaults.standard.set(newValue, forKey: achievementsKey) }
-    }
-
     func isAchievementUnlocked(_ id: String) -> Bool {
         unlockedAchievementIds.contains(id)
     }
@@ -140,9 +181,8 @@ final class StoreManager {
     @discardableResult
     func unlockAchievement(_ id: String) -> Bool {
         guard !isAchievementUnlocked(id) else { return false }
-        var ids = unlockedAchievementIds
-        ids.append(id)
-        unlockedAchievementIds = ids
+        unlockedAchievementIds.append(id)
+        UserDefaults.standard.set(unlockedAchievementIds, forKey: achievementsKey)
         return true
     }
 
@@ -179,25 +219,12 @@ final class StoreManager {
 
     // MARK: - Reading Streak
 
-    var streak: ReadingStreak {
-        get {
-            guard let data = UserDefaults.standard.data(forKey: streakKey),
-                  let s = try? JSONDecoder().decode(ReadingStreak.self, from: data)
-            else { return ReadingStreak() }
-            return s
-        }
-        set {
-            if let data = try? JSONEncoder().encode(newValue) {
-                UserDefaults.standard.set(data, forKey: streakKey)
-            }
-        }
-    }
-
     func recordDailyReading() {
         var s = streak
         s.recordReading()
         streak = s
+        if let data = try? JSONEncoder().encode(s) {
+            UserDefaults.standard.set(data, forKey: streakKey)
+        }
     }
-
-    private init() {}
 }

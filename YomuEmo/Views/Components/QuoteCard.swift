@@ -7,7 +7,13 @@ struct QuoteCard: View {
     private var dateString: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy.MM.dd"
+        formatter.locale = Locale(identifier: "ja_JP")
         return formatter.string(from: quote.savedAt)
+    }
+
+    private var tilt: Double {
+        let hash = abs(quote.id.hashValue % 30)
+        return Double(hash) / 10.0 - 1.5
     }
 
     var body: some View {
@@ -38,21 +44,26 @@ struct QuoteCard: View {
                     .foregroundColor(DS.Colors.textPaper.opacity(0.4))
 
                 if let onDelete {
-                    Button(action: onDelete) {
+                    Button(action: {
+                        Haptics.light()
+                        onDelete()
+                    }) {
                         Image(systemName: "trash")
                             .font(.system(size: 12))
-                            .foregroundColor(DS.Colors.textPaper.opacity(0.3))
+                            .foregroundColor(DS.Colors.textPaper.opacity(0.45))
+                            .frame(width: 28, height: 28)
                     }
+                    .accessibilityLabel("この一文を削除")
                 }
             }
         }
         .padding(DS.Spacing.xl)
         .background(
-            RoundedRectangle(cornerRadius: DS.Radius.md)
+            RoundedRectangle(cornerRadius: DS.Radius.md, style: .continuous)
                 .fill(DS.Gradients.stickyNote)
-                .shadow(color: .black.opacity(0.1), radius: 4, y: 2)
+                .shadow(color: .black.opacity(0.12), radius: 6, y: 3)
         )
-        .rotationEffect(.degrees(Double.random(in: -1.5...1.5)))
+        .rotationEffect(.degrees(tilt))
     }
 }
 
@@ -67,15 +78,6 @@ struct QuoteCard: View {
                 authorName: "太宰治"
             ),
             onDelete: {}
-        )
-        QuoteCard(
-            quote: SavedQuote(
-                text: "ほんとうのさいわいは一体何だろう。",
-                workId: "ginga-tetsudo",
-                workTitle: "銀河鉄道の夜",
-                authorId: "miyazawa",
-                authorName: "宮沢賢治"
-            )
         )
     }
     .padding()

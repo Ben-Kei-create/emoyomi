@@ -5,7 +5,7 @@ struct ProfileView: View {
 
     var body: some View {
         ZStack {
-            DS.Colors.bgPrimary.ignoresSafeArea()
+            DS.AtmosphereBackground()
 
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
@@ -13,7 +13,7 @@ struct ProfileView: View {
                     footprintsSection
                     streakSection
                     achievementsSection
-                    premiumSection
+                    aboutSection
                 }
             }
         }
@@ -21,12 +21,17 @@ struct ProfileView: View {
     }
 
     private var headerSection: some View {
-        Text("マイページ")
-            .font(DS.Fonts.serifBold(24))
-            .foregroundColor(DS.Colors.textPrimary)
-            .padding(.horizontal, DS.Spacing.xl)
-            .padding(.top, DS.Spacing.lg)
-            .padding(.bottom, DS.Spacing.xl)
+        VStack(alignment: .leading, spacing: DS.Spacing.xs) {
+            Text("マイページ")
+                .font(DS.Fonts.serifBold(28))
+                .foregroundColor(DS.Colors.textPrimary)
+            Text("読んだ足あとと、このアプリについて")
+                .font(DS.Fonts.body(14))
+                .foregroundColor(DS.Colors.textSecondary)
+        }
+        .padding(.horizontal, DS.Spacing.xl)
+        .padding(.top, DS.Spacing.lg)
+        .padding(.bottom, DS.Spacing.xl)
     }
 
     private var footprintsSection: some View {
@@ -42,7 +47,13 @@ struct ProfileView: View {
             }
             .padding(.horizontal, DS.Spacing.xl)
 
-            if !store.currentlyReading.isEmpty {
+            if store.currentlyReading.isEmpty && store.completedWorkCount == 0 {
+                EmptyStateView(
+                    emoji: "🌱",
+                    title: "まだ読書の記録がありません",
+                    message: "作品をひとつ開くと、ここに足あとが残ります。"
+                )
+            } else if !store.currentlyReading.isEmpty {
                 VStack(alignment: .leading, spacing: DS.Spacing.sm) {
                     Text("いま読んでいる作品")
                         .font(DS.Fonts.caption())
@@ -155,40 +166,58 @@ struct ProfileView: View {
         .padding(.bottom, DS.Spacing.sm)
     }
 
-    private var premiumSection: some View {
-        NavigationLink(destination: PremiumView()) {
-            HStack(spacing: DS.Spacing.md) {
-                Text("⭐")
-                    .font(.system(size: 20))
+    private var aboutSection: some View {
+        VStack(alignment: .leading, spacing: DS.Spacing.md) {
+            Text("このアプリ")
+                .sectionHeader()
+                .padding(.horizontal, DS.Spacing.xl)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Premium")
-                        .font(DS.Fonts.body(14, weight: .medium))
-                        .foregroundColor(DS.Colors.accentWarm)
-                    Text("すべての作品と機能をアンロック")
-                        .font(DS.Fonts.caption())
-                        .foregroundColor(DS.Colors.textSecondary)
-                }
-
-                Spacer()
-
-                Text("→")
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundColor(DS.Colors.accentWarm.opacity(0.6))
+            NavigationLink(destination: PremiumView()) {
+                aboutRow(icon: "✨", title: "よむエモについて", subtitle: "収録作品と使い方")
             }
-            .padding(DS.Spacing.xl)
-            .background(
-                RoundedRectangle(cornerRadius: DS.Radius.lg)
-                    .fill(DS.Colors.bgCard.opacity(0.6))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: DS.Radius.lg)
-                            .strokeBorder(DS.Colors.accentWarm.opacity(0.15), lineWidth: 1)
-                    )
-            )
+            .buttonStyle(.plain)
+            .padding(.horizontal, DS.Spacing.xl)
+
+            Link(destination: AppLinks.support) {
+                aboutRow(icon: "💬", title: "サポート", subtitle: "givetex.org/apps/yomuemo")
+            }
+            .padding(.horizontal, DS.Spacing.xl)
+
+            Link(destination: AppLinks.privacy) {
+                aboutRow(icon: "🔒", title: "プライバシーポリシー", subtitle: "データの取り扱い")
+            }
+            .padding(.horizontal, DS.Spacing.xl)
+
+            Link(destination: AppLinks.contact) {
+                aboutRow(icon: "✉️", title: "お問い合わせ", subtitle: "GiveTex コンタクトフォーム")
+            }
+            .padding(.horizontal, DS.Spacing.xl)
+            .padding(.bottom, DS.Spacing.xxxl)
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, DS.Spacing.xl)
-        .padding(.bottom, DS.Spacing.xxxl)
+    }
+
+    private func aboutRow(icon: String, title: String, subtitle: String) -> some View {
+        HStack(spacing: DS.Spacing.md) {
+            Text(icon)
+                .font(.system(size: 20))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(DS.Fonts.body(14, weight: .medium))
+                    .foregroundColor(DS.Colors.textPrimary)
+                Text(subtitle)
+                    .font(DS.Fonts.caption())
+                    .foregroundColor(DS.Colors.textSecondary)
+            }
+
+            Spacer()
+
+            Image(systemName: "arrow.up.right")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(DS.Colors.textSecondary.opacity(0.7))
+        }
+        .padding(DS.Spacing.lg)
+        .glassCard()
     }
 }
 
